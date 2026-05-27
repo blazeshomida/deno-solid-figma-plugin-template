@@ -1,28 +1,112 @@
-## Usage
+# Deno Solid Figma Plugin Template
+
+A Solid and Vite template for building Figma plugins with Deno tasks.
+
+The Figma plugin is named **Solid Figma Plugin Template** in
+`manifest.json`. Deno is the default package manager and task runner for this
+repo; the plugin manifest and source layout do not depend on Deno.
+
+## Setup
+
+Install dependencies:
 
 ```bash
-$ npm install # or pnpm install or yarn install
+deno install
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+## Commands
 
-## Available Scripts
+```bash
+deno task dev
+```
 
-In the project directory, you can run:
+Run the Vite dev server for the Solid UI.
 
-### `npm run dev`
+```bash
+deno task build
+```
 
-Runs the app in the development mode.<br>
-Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
+Build both Figma plugin artifacts:
 
-### `npm run build`
+- `dist/main.js`
+- `dist/index.html`
 
-Builds the app for production to the `dist` folder.<br>
-It correctly bundles Solid in production mode and optimizes the build for the best performance.
+```bash
+deno task build:plugin
+```
 
-The build is minified and the filenames include the hashes.<br>
-Your app is ready to be deployed!
+Build only the Figma plugin sandbox entry.
 
-## Deployment
+```bash
+deno task build:ui
+```
 
-Learn more about deploying your application with the [documentations](https://vite.dev/guide/static-deploy.html)
+Build only the Solid UI as a single-file HTML output.
+
+```bash
+deno task preview
+```
+
+Preview the built UI with Vite.
+
+## Figma
+
+Build the plugin before importing it:
+
+```bash
+deno task build
+```
+
+In Figma, import `manifest.json` as a development plugin. The manifest points
+Figma to:
+
+- `dist/main.js` for the plugin sandbox
+- `dist/index.html` for the plugin UI
+
+## Project Structure
+
+- `src/main.ts` is the Figma plugin sandbox entry.
+- `src/app` contains the Solid UI.
+- `manifest.json` is the Figma plugin manifest.
+- `vite.config.ts` defines separate plugin and UI builds.
+- `tsconfig.plugin.json` type-checks only the plugin sandbox entry.
+
+## Conventions
+
+Figma globals are intentionally explicit. Plugin files that need `figma` or
+`__html__` should use:
+
+```ts
+/// <reference types="@figma/plugin-typings" />
+```
+
+The starter app includes a minimal health check:
+
+- the UI sends `ui:ready`
+- the plugin responds with `plugin:ready`
+- the UI displays a connected status
+
+`src/app/index.css` is intentionally empty so template users can choose their
+own styling approach.
+
+## Changing Package Managers
+
+Deno is used as the default package manager and task runner. To switch package
+managers:
+
+1. Delete `deno.lock`.
+2. Install dependencies with the new tool.
+3. Update scripts that call `deno task`.
+
+For example, with npm:
+
+```json
+{
+  "scripts": {
+    "build": "npm run build:plugin && npm run build:ui"
+  }
+}
+```
+
+Use the equivalent `pnpm run` or `yarn` commands if you choose pnpm or Yarn.
+The Figma manifest and source layout do not need to change.
